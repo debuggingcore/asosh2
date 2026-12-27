@@ -12,12 +12,14 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.asosh2.ar2.data.ScheduleEntry
 import ru.asosh2.ar2.data.ScheduleRepository
 import ru.asosh2.ar2.databinding.ActivitySchedulesBinding
+import ru.asosh2.ar2.ui.LiquidGlassMotion
 import ru.asosh2.ar2.widget.ScheduleWidgetProvider
 import java.util.concurrent.Executors
 
@@ -30,19 +32,25 @@ class SchedulesActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivitySchedulesBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // отступы под верхнюю и нижнюю системные панели
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.schedulesContent) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            val padH = (16 * resources.displayMetrics.density).toInt()
+            val padTop = (12 * resources.displayMetrics.density).toInt()
+            val padBottom = (16 * resources.displayMetrics.density).toInt()
+            v.setPadding(bars.left + padH, bars.top + padTop, bars.right + padH, bars.bottom + padBottom)
             insets
         }
 
         repo = ScheduleRepository(this)
 
         binding.btnBack.setOnClickListener { finish() }
+        LiquidGlassMotion.attachSwell(binding.btnBack, targetScale = 1.10f)
+        LiquidGlassMotion.attachSwell(binding.btnLoadCatalog, targetScale = 1.05f)
+        LiquidGlassMotion.attachSwell(binding.btnAddSchedule, targetScale = 1.05f)
 
         binding.etCatalogUrl.setText(repo.getCatalogUrl())
         binding.catalogTitle.text = repo.getCatalogTitle()
@@ -223,6 +231,7 @@ class SchedulesActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
             val v = LayoutInflater.from(parent.context)
                 .inflate(R.layout.item_schedule_entry, parent, false)
+            LiquidGlassMotion.attachSwell(v, targetScale = 1.03f, elevationBoostDp = 5f)
             return VH(v)
         }
 
@@ -247,6 +256,7 @@ class SchedulesActivity : AppCompatActivity() {
             }
 
             holder.btnDelete.visibility = if (entry.isCustom) View.VISIBLE else View.GONE
+            LiquidGlassMotion.attachSwell(holder.btnDelete, targetScale = 1.14f)
             holder.btnDelete.setOnClickListener { onDelete(entry) }
             holder.itemView.setOnClickListener { onSelect(entry) }
         }

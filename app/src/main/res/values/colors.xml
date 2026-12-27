@@ -1,30 +1,43 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Light theme matching the original HTML -->
-    <color name="ar2_bg">#F5F5F6</color>
-    <color name="ar2_surface">#FFFFFF</color>
-    <color name="ar2_surface_alt">#F0F0F1</color>
-    <color name="ar2_border">#E3E3E5</color>
-    <color name="ar2_text">#1A1A1C</color>
-    <color name="ar2_text_muted">#7A7A80</color>
-    <color name="ar2_accent">#1A1A1C</color>
+    <!-- Светлая тема iOS Liquid Glass -->
+    <color name="ar2_bg">#EDF2FA</color>
+    <color name="ar2_surface">#C2FFFFFF</color>
+    <color name="ar2_surface_alt">#99FFFFFF</color>
+    <color name="ar2_surface_strong">#E8FFFFFF</color>
+    <color name="ar2_border">#D9FFFFFF</color>
+    <color name="ar2_rim_top">#F2FFFFFF</color>
+    <color name="ar2_rim_bottom">#78C4D4EB</color>
+    <color name="ar2_track">#1F6F87AD</color>
+    <color name="ar2_text">#111827</color>
+    <color name="ar2_text_muted">#5B6578</color>
+    <color name="ar2_accent">#007AFF</color>
+    <color name="ar2_accent_soft">#1F007AFF</color>
+    <color name="ar2_accent_stroke">#80007AFF</color>
     <color name="ar2_accent_fg">#FFFFFF</color>
-    <color name="ar2_danger">#B3261E</color>
+    <color name="ar2_danger">#FF3B30</color>
+    <color name="ar2_lesson_bg">#9EFFFFFF</color>
+    <color name="ar2_lesson_current_bg">#D4FFFFFF</color>
 
-    <!-- Static widget colors for explicit light/dark layouts -->
-    <color name="w_light_bg">#FFFFFF</color>
-    <color name="w_light_border">#E3E3E5</color>
-    <color name="w_light_text">#1A1A1C</color>
-    <color name="w_light_muted">#7A7A80</color>
-    <color name="w_light_accent">#1A1A1C</color>
+    <!-- Цвета виджета (светлое стекло) -->
+    <color name="w_light_bg_start">#E6F4F8FF</color>
+    <color name="w_light_bg_end">#D6E8F0FC</color>
+    <color name="w_light_border">#FFFFFFFF</color>
+    <color name="w_light_text">#111827</color>
+    <color name="w_light_muted">#5B6578</color>
+    <color name="w_light_accent">#007AFF</color>
     <color name="w_light_accent_fg">#FFFFFF</color>
-    <color name="w_light_track">#E3E3E5</color>
+    <color name="w_light_pill_bg">#22007AFF</color>
+    <color name="w_light_track">#24000000</color>
 
-    <color name="w_dark_bg">#121214</color>
-    <color name="w_dark_border">#26262B</color>
-    <color name="w_dark_text">#F0F0F2</color>
-    <color name="w_dark_muted">#9A9AA2</color>
-    <color name="w_dark_accent">#F0F0F2</color>
-    <color name="w_dark_accent_fg">#0A0A0C</color>
-    <color name="w_dark_track">#26262B</color>
+    <!-- Цвета виджета (темное стекло) -->
+    <color name="w_dark_bg_start">#E6182032</color>
+    <color name="w_dark_bg_end">#E60E121D</color>
+    <color name="w_dark_border">#42FFFFFF</color>
+    <color name="w_dark_text">#F5F7FC</color>
+    <color name="w_dark_muted">#9BA6BC</color>
+    <color name="w_dark_accent">#0A84FF</color>
+    <color name="w_dark_accent_fg">#FFFFFF</color>
+    <color name="w_dark_pill_bg">#330A84FF</color>
+    <color name="w_dark_track">#2EFFFFFF</color>
 </resources>

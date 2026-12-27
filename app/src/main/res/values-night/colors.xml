@@ -1,13 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Dark theme matching the original HTML -->
-    <color name="ar2_bg">#0A0A0C</color>
-    <color name="ar2_surface">#121214</color>
-    <color name="ar2_surface_alt">#1B1B1F</color>
-    <color name="ar2_border">#26262B</color>
-    <color name="ar2_text">#F0F0F2</color>
-    <color name="ar2_text_muted">#9A9AA2</color>
-    <color name="ar2_accent">#F0F0F2</color>
-    <color name="ar2_accent_fg">#0A0A0C</color>
-    <color name="ar2_danger">#F2B8B5</color>
+    <!-- Темная тема iOS Liquid Glass -->
+    <color name="ar2_bg">#070911</color>
+    <color name="ar2_surface">#24FFFFFF</color>
+    <color name="ar2_surface_alt">#1FFFFFFF</color>
+    <color name="ar2_surface_strong">#42FFFFFF</color>
+    <color name="ar2_border">#3DFFFFFF</color>
+    <color name="ar2_rim_top">#61FFFFFF</color>
+    <color name="ar2_rim_bottom">#1AFFFFFF</color>
+    <color name="ar2_track">#1FFFFFFF</color>
+    <color name="ar2_text">#F5F7FC</color>
+    <color name="ar2_text_muted">#9CA7BD</color>
+    <color name="ar2_accent">#0A84FF</color>
+    <color name="ar2_accent_soft">#2B0A84FF</color>
+    <color name="ar2_accent_stroke">#990A84FF</color>
+    <color name="ar2_accent_fg">#FFFFFF</color>
+    <color name="ar2_danger">#FF453A</color>
+    <color name="ar2_lesson_bg">#1CFFFFFF</color>
+    <color name="ar2_lesson_current_bg">#332E5B9C</color>
 </resources>

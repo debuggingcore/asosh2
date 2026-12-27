@@ -19,12 +19,15 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import ru.asosh2.ar2.data.Bell
 import ru.asosh2.ar2.data.ScheduleData
 import ru.asosh2.ar2.data.ScheduleEvaluator
 import ru.asosh2.ar2.data.ScheduleRepository
 import ru.asosh2.ar2.databinding.ActivityMainBinding
+import ru.asosh2.ar2.ui.GlassLensTabs
+import ru.asosh2.ar2.ui.LiquidGlassMotion
 import ru.asosh2.ar2.widget.ScheduleWidgetProvider
 import java.util.Calendar
 import java.util.concurrent.Executors
@@ -35,13 +38,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var repo: ScheduleRepository
     private var schedule: ScheduleData? = null
 
+    private lateinit var quickTabs: GlassLensTabs
+    private lateinit var weekdayTabs: GlassLensTabs
+
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
     private var selectedDay: Int = ScheduleEvaluator.dayOfWeekIndex(Calendar.getInstance())
+    private var lastListSignature: String = ""
+    private var lastQuickKey: Int? = null
+    private var lastWeekdayKey: Int? = null
 
     private val tickRunnable = object : Runnable {
         override fun run() {
-            renderLive()
+            renderLive(animateTabs = false)
             handler.postDelayed(this, 1000L)
         }
     }
@@ -51,11 +60,12 @@ class MainActivity : AppCompatActivity() {
         applySavedNightMode()
 
         super.onCreate(savedInstanceState)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        // отступы под верхнюю и нижнюю системные панели
-        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+        // фон уходит под системные панели, а весь контент сдвинут от них отступами
+        ViewCompat.setOnApplyWindowInsetsListener(binding.swipeRefresh) { v, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
@@ -63,16 +73,21 @@ class MainActivity : AppCompatActivity() {
 
         schedule = repo.getActiveSchedule()
 
+        setupLensTabs()
         setupControls()
         renderStaticMeta()
-        renderLive()
+        renderLive(animateTabs = false)
     }
 
     override fun onResume() {
         super.onResume()
-        schedule = repo.getActiveSchedule()
+        val updated = repo.getActiveSchedule()
+        if (updated != schedule) {
+            schedule = updated
+            lastListSignature = ""
+        }
         renderStaticMeta()
-        renderLive()
+        renderLive(animateTabs = false)
         handler.removeCallbacks(tickRunnable)
         handler.post(tickRunnable)
     }
@@ -101,6 +116,35 @@ class MainActivity : AppCompatActivity() {
         return mask == Configuration.UI_MODE_NIGHT_YES
     }
 
+    private fun setupLensTabs() {
+        val activeColor = ContextCompat.getColor(this, R.color.ar2_text)
+        val inactiveColor = ContextCompat.getColor(this, R.color.ar2_text_muted)
+
+        quickTabs = GlassLensTabs(
+            lens = binding.quickLens,
+            items = mapOf(
+                0 to binding.btnToday,
+                1 to binding.btnTomorrow
+            ),
+            activeTextColor = activeColor,
+            inactiveTextColor = inactiveColor
+        )
+
+        weekdayTabs = GlassLensTabs(
+            lens = binding.weekdayLens,
+            items = mapOf(
+                1 to binding.tabMon,
+                2 to binding.tabTue,
+                3 to binding.tabWed,
+                4 to binding.tabThu,
+                5 to binding.tabFri,
+                6 to binding.tabSat
+            ),
+            activeTextColor = activeColor,
+            inactiveTextColor = inactiveColor
+        )
+    }
+
     private fun setupControls() {
         val openList = View.OnClickListener {
             startActivity(Intent(this, SchedulesActivity::class.java))
@@ -115,13 +159,22 @@ class MainActivity : AppCompatActivity() {
             ScheduleWidgetProvider.updateAll(this)
         }
 
+        // эффект увеличения при нажатии как в iOS liquid glass
+        LiquidGlassMotion.attachSwell(binding.classBadge, targetScale = 1.09f)
+        LiquidGlassMotion.attachSwell(binding.btnSchedules, targetScale = 1.08f)
+        LiquidGlassMotion.attachSwell(binding.themeToggle, targetScale = 1.08f)
+        LiquidGlassMotion.attachSwell(binding.statusCard, targetScale = 1.018f, elevationBoostDp = 8f, haptic = false)
+
+        LiquidGlassMotion.attachSwell(binding.btnToday, targetScale = 1.05f, elevationBoostDp = 2f)
+        LiquidGlassMotion.attachSwell(binding.btnTomorrow, targetScale = 1.05f, elevationBoostDp = 2f)
+
         binding.btnToday.setOnClickListener {
             selectedDay = ScheduleEvaluator.dayOfWeekIndex(Calendar.getInstance())
-            renderLive()
+            renderLive(animateTabs = true)
         }
         binding.btnTomorrow.setOnClickListener {
             selectedDay = (ScheduleEvaluator.dayOfWeekIndex(Calendar.getInstance()) + 1) % 7
-            renderLive()
+            renderLive(animateTabs = true)
         }
 
         val tabMap = mapOf(
@@ -133,9 +186,10 @@ class MainActivity : AppCompatActivity() {
             6 to binding.tabSat
         )
         tabMap.forEach { (dayIndex, button) ->
+            LiquidGlassMotion.attachSwell(button, targetScale = 1.07f, elevationBoostDp = 2f)
             button.setOnClickListener {
                 selectedDay = dayIndex
-                renderLive()
+                renderLive(animateTabs = true)
             }
         }
 
@@ -143,7 +197,7 @@ class MainActivity : AppCompatActivity() {
             ContextCompat.getColor(this, R.color.ar2_accent)
         )
         binding.swipeRefresh.setProgressBackgroundColorSchemeColor(
-            ContextCompat.getColor(this, R.color.ar2_surface)
+            ContextCompat.getColor(this, R.color.ar2_surface_strong)
         )
         binding.swipeRefresh.setOnRefreshListener {
             refreshFromRemote()
@@ -168,8 +222,10 @@ class MainActivity : AppCompatActivity() {
                 binding.swipeRefresh.isRefreshing = false
                 result.onSuccess { updated ->
                     schedule = updated
+                    lastListSignature = ""
                     renderStaticMeta()
-                    renderLive()
+                    renderLive(animateTabs = false)
+                    LiquidGlassMotion.pulse(binding.statusCard, 1.025f)
                     ScheduleWidgetProvider.updateAll(this)
                     Toast.makeText(this, "Обновлено", Toast.LENGTH_SHORT).show()
                 }.onFailure { err ->
@@ -195,11 +251,12 @@ class MainActivity : AppCompatActivity() {
             binding.shiftLabel.visibility = if (current.shift.isBlank()) View.GONE else View.VISIBLE
             binding.tabSat.visibility = if (current.hasSaturday()) View.VISIBLE else View.GONE
         }
+        weekdayTabs.refreshLayout()
         binding.themeToggle.text = if (isCurrentlyDark()) "Светлая" else "Темная"
         binding.syncStatus.text = repo.getLastSyncLabel()
     }
 
-    private fun renderLive() {
+    private fun renderLive(animateTabs: Boolean) {
         val now = Calendar.getInstance()
         binding.liveClock.text = ScheduleEvaluator.formatClock(now)
 
@@ -213,10 +270,13 @@ class MainActivity : AppCompatActivity() {
             binding.timerValue.text = "--:--"
             binding.progressBar.progress = 0
             binding.nextBlock.text = "Встроенных расписаний нет, все грузится по ссылке"
-            renderDayButtons(now)
+            renderDayTabs(now, animateTabs)
             binding.selectedDayTitle.text = ScheduleEvaluator.DAY_NAMES[selectedDay] ?: ""
             binding.selectedDayCount.text = ""
-            binding.lessonListContainer.removeAllViews()
+            if (lastListSignature != "EMPTY") {
+                binding.lessonListContainer.removeAllViews()
+                lastListSignature = "EMPTY"
+            }
             return
         }
 
@@ -230,8 +290,8 @@ class MainActivity : AppCompatActivity() {
         binding.progressBar.progress = snapshot.progress
         binding.nextBlock.text = formatNextLine(snapshot.nextPlain, snapshot.nextBoldPart)
 
-        renderDayButtons(now)
-        renderLessonList(current, now, snapshot.activeIndex)
+        renderDayTabs(now, animateTabs)
+        renderLessonListIfChanged(current, now, snapshot.activeIndex)
     }
 
     private fun formatNextLine(full: String, boldPart: String): CharSequence {
@@ -249,32 +309,28 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderDayButtons(now: Calendar) {
+    private fun renderDayTabs(now: Calendar, animateTabs: Boolean) {
         val today = ScheduleEvaluator.dayOfWeekIndex(now)
         val tomorrow = (today + 1) % 7
 
-        applyTabStyle(binding.btnToday, selectedDay == today)
-        applyTabStyle(binding.btnTomorrow, selectedDay == tomorrow)
+        val quickKey = when (selectedDay) {
+            today -> 0
+            tomorrow -> 1
+            else -> -1
+        }
+        if (quickKey != lastQuickKey || animateTabs) {
+            quickTabs.select(quickKey, animate = animateTabs && lastQuickKey != null)
+            lastQuickKey = quickKey
+        }
 
-        applyTabStyle(binding.tabMon, selectedDay == 1)
-        applyTabStyle(binding.tabTue, selectedDay == 2)
-        applyTabStyle(binding.tabWed, selectedDay == 3)
-        applyTabStyle(binding.tabThu, selectedDay == 4)
-        applyTabStyle(binding.tabFri, selectedDay == 5)
-        applyTabStyle(binding.tabSat, selectedDay == 6)
-    }
-
-    private fun applyTabStyle(view: TextView, active: Boolean) {
-        if (active) {
-            view.setBackgroundResource(R.drawable.bg_tab_active)
-            view.setTextColor(ContextCompat.getColor(this, R.color.ar2_accent_fg))
-        } else {
-            view.setBackgroundResource(R.drawable.bg_tab_inactive)
-            view.setTextColor(ContextCompat.getColor(this, R.color.ar2_text_muted))
+        val weekdayKey = if (selectedDay in 1..6) selectedDay else -1
+        if (weekdayKey != lastWeekdayKey || animateTabs) {
+            weekdayTabs.select(weekdayKey, animate = animateTabs && lastWeekdayKey != null)
+            lastWeekdayKey = weekdayKey
         }
     }
 
-    private fun renderLessonList(current: ScheduleData, now: Calendar, activeIndex: Int) {
+    private fun renderLessonListIfChanged(current: ScheduleData, now: Calendar, activeIndex: Int) {
         val today = ScheduleEvaluator.dayOfWeekIndex(now)
         val nowSec = now.get(Calendar.HOUR_OF_DAY) * 3600 +
             now.get(Calendar.MINUTE) * 60 +
@@ -283,6 +339,21 @@ class MainActivity : AppCompatActivity() {
         val lessons = current.days[selectedDay].orEmpty()
         binding.selectedDayTitle.text = ScheduleEvaluator.DAY_NAMES[selectedDay] ?: ""
         binding.selectedDayCount.text = ScheduleEvaluator.getLessonCountLabel(lessons.size)
+
+        // перерисовываем карточки только если реально поменялось состояние,
+        // чтобы не сбивать анимацию нажатия раз в секунду
+        val pastFlags = StringBuilder()
+        if (selectedDay == today) {
+            lessons.indices.forEach { idx ->
+                val bell = current.bells.getOrElse(idx) { Bell(idx + 1, "--:--", "--:--") }
+                val endSec = ScheduleEvaluator.toSeconds(bell.end)
+                val isPast = idx != activeIndex && endSec > 0 && nowSec >= endSec
+                pastFlags.append(if (isPast) '1' else '0')
+            }
+        }
+        val signature = "${current.id}|${current.updatedAt}|$selectedDay|$today|$activeIndex|${lessons.size}|$pastFlags"
+        if (signature == lastListSignature) return
+        lastListSignature = signature
 
         val container: LinearLayout = binding.lessonListContainer
         container.removeAllViews()
@@ -295,7 +366,6 @@ class MainActivity : AppCompatActivity() {
         }
 
         val textColor = ContextCompat.getColor(this, R.color.ar2_text)
-        val mutedColor = ContextCompat.getColor(this, R.color.ar2_text_muted)
         val accentFg = ContextCompat.getColor(this, R.color.ar2_accent_fg)
 
         lessons.forEachIndexed { index, lesson ->
@@ -332,20 +402,21 @@ class MainActivity : AppCompatActivity() {
                 }
                 isPast -> {
                     item.setBackgroundResource(R.drawable.bg_lesson_normal)
-                    item.alpha = 0.45f
+                    item.alpha = 0.48f
                     tvRoom.setBackgroundResource(R.drawable.bg_room_badge)
-                    tvRoom.setTextColor(mutedColor)
+                    tvRoom.setTextColor(textColor)
                     tvSubject.setTextColor(textColor)
                 }
                 else -> {
                     item.setBackgroundResource(R.drawable.bg_lesson_normal)
                     item.alpha = 1f
                     tvRoom.setBackgroundResource(R.drawable.bg_room_badge)
-                    tvRoom.setTextColor(mutedColor)
+                    tvRoom.setTextColor(textColor)
                     tvSubject.setTextColor(textColor)
                 }
             }
 
+            LiquidGlassMotion.attachSwell(item, targetScale = 1.028f, elevationBoostDp = 5f)
             container.addView(item)
         }
     }
