@@ -231,7 +231,7 @@ class SchedulesActivity : AppCompatActivity() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
             val v = LayoutInflater.from(parent.context)
                 .inflate(R.layout.item_schedule_entry, parent, false)
-            LiquidGlassMotion.attachSwell(v, targetScale = 1.03f, elevationBoostDp = 5f)
+            LiquidGlassMotion.attachSwell(v, targetScale = 1.025f)
             return VH(v)
         }
 

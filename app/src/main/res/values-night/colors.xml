@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Темная тема iOS Liquid Glass -->
-    <color name="ar2_bg">#070911</color>
-    <color name="ar2_surface">#24FFFFFF</color>
-    <color name="ar2_surface_alt">#1FFFFFFF</color>
-    <color name="ar2_surface_strong">#42FFFFFF</color>
-    <color name="ar2_border">#3DFFFFFF</color>
-    <color name="ar2_rim_top">#61FFFFFF</color>
-    <color name="ar2_rim_bottom">#1AFFFFFF</color>
-    <color name="ar2_track">#1FFFFFFF</color>
-    <color name="ar2_text">#F5F7FC</color>
-    <color name="ar2_text_muted">#9CA7BD</color>
-    <color name="ar2_accent">#0A84FF</color>
-    <color name="ar2_accent_soft">#2B0A84FF</color>
-    <color name="ar2_accent_stroke">#990A84FF</color>
-    <color name="ar2_accent_fg">#FFFFFF</color>
-    <color name="ar2_danger">#FF453A</color>
-    <color name="ar2_lesson_bg">#1CFFFFFF</color>
-    <color name="ar2_lesson_current_bg">#332E5B9C</color>
+    <!-- Темная тема: строго черный, серый, белый (дымчатое стекло) -->
+    <color name="ar2_bg">#000000</color>
+    <color name="ar2_surface">#CC17171A</color>
+    <color name="ar2_surface_alt">#B3111114</color>
+    <color name="ar2_surface_strong">#38FFFFFF</color>
+    <color name="ar2_pill_bg">#1FFFFFFF</color>
+    <color name="ar2_pill_stroke">#2EFFFFFF</color>
+    <color name="ar2_border">#24FFFFFF</color>
+    <color name="ar2_rim_top">#40FFFFFF</color>
+    <color name="ar2_rim_bottom">#14FFFFFF</color>
+    <color name="ar2_track">#1AFFFFFF</color>
+    <color name="ar2_text">#FFFFFF</color>
+    <color name="ar2_text_muted">#98989E</color>
+    <color name="ar2_accent">#FFFFFF</color>
+    <color name="ar2_accent_soft">#1FFFFFFF</color>
+    <color name="ar2_accent_stroke">#66FFFFFF</color>
+    <color name="ar2_accent_fg">#000000</color>
+    <color name="ar2_danger">#D1D1D6</color>
+    <color name="ar2_lesson_bg">#14FFFFFF</color>
+    <color name="ar2_lesson_current_bg">#29FFFFFF</color>
 </resources>

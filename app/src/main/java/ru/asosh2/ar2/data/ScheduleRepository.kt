@@ -33,7 +33,7 @@ class ScheduleRepository(context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
-    fun getThemeMode(): String = prefs.getString(KEY_THEME, "system") ?: "system"
+    fun getThemeMode(): String = prefs.getString(KEY_THEME, "dark") ?: "dark"
 
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()

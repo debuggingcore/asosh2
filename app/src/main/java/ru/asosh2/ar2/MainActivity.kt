@@ -160,13 +160,13 @@ class MainActivity : AppCompatActivity() {
         }
 
         // эффект увеличения при нажатии как в iOS liquid glass
-        LiquidGlassMotion.attachSwell(binding.classBadge, targetScale = 1.09f)
-        LiquidGlassMotion.attachSwell(binding.btnSchedules, targetScale = 1.08f)
-        LiquidGlassMotion.attachSwell(binding.themeToggle, targetScale = 1.08f)
-        LiquidGlassMotion.attachSwell(binding.statusCard, targetScale = 1.018f, elevationBoostDp = 8f, haptic = false)
+        LiquidGlassMotion.attachSwell(binding.classBadge, targetScale = 1.07f)
+        LiquidGlassMotion.attachSwell(binding.btnSchedules, targetScale = 1.06f)
+        LiquidGlassMotion.attachSwell(binding.themeToggle, targetScale = 1.06f)
+        LiquidGlassMotion.attachSwell(binding.statusCard, targetScale = 1.015f, haptic = false)
 
-        LiquidGlassMotion.attachSwell(binding.btnToday, targetScale = 1.05f, elevationBoostDp = 2f)
-        LiquidGlassMotion.attachSwell(binding.btnTomorrow, targetScale = 1.05f, elevationBoostDp = 2f)
+        LiquidGlassMotion.attachSwell(binding.btnToday, targetScale = 1.04f)
+        LiquidGlassMotion.attachSwell(binding.btnTomorrow, targetScale = 1.04f)
 
         binding.btnToday.setOnClickListener {
             selectedDay = ScheduleEvaluator.dayOfWeekIndex(Calendar.getInstance())
@@ -186,7 +186,7 @@ class MainActivity : AppCompatActivity() {
             6 to binding.tabSat
         )
         tabMap.forEach { (dayIndex, button) ->
-            LiquidGlassMotion.attachSwell(button, targetScale = 1.07f, elevationBoostDp = 2f)
+            LiquidGlassMotion.attachSwell(button, targetScale = 1.06f)
             button.setOnClickListener {
                 selectedDay = dayIndex
                 renderLive(animateTabs = true)
@@ -416,7 +416,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
 
-            LiquidGlassMotion.attachSwell(item, targetScale = 1.028f, elevationBoostDp = 5f)
+            LiquidGlassMotion.attachSwell(item, targetScale = 1.025f)
             container.addView(item)
         }
     }

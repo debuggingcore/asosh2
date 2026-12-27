@@ -46,13 +46,12 @@
                         android:layout_width="wrap_content"
                         android:layout_height="36dp"
                         android:background="@drawable/bg_badge_accent"
-                        android:elevation="2dp"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
                         android:paddingHorizontal="14dp"
                         android:text="7Б"
                         android:textColor="@color/ar2_accent_fg"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/shiftLabel"
@@ -64,21 +63,19 @@
                         android:maxLines="1"
                         android:text="2 смена"
                         android:textColor="@color/ar2_text_muted"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/btnSchedules"
                         android:layout_width="wrap_content"
                         android:layout_height="36dp"
                         android:background="@drawable/bg_room_badge"
-                        android:elevation="2dp"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
                         android:paddingHorizontal="14dp"
                         android:text="Список"
                         android:textColor="@color/ar2_text"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/themeToggle"
@@ -86,13 +83,12 @@
                         android:layout_height="36dp"
                         android:layout_marginStart="8dp"
                         android:background="@drawable/bg_room_badge"
-                        android:elevation="2dp"
+                        android:fontFamily="sans-serif-medium"
                         android:gravity="center"
                         android:paddingHorizontal="14dp"
                         android:text="Темная"
                         android:textColor="@color/ar2_text"
-                        android:textSize="13sp"
-                        android:textStyle="bold" />
+                        android:textSize="13sp" />
                 </LinearLayout>
 
                 <!-- Крупный заголовок и живые часы в стиле iOS -->
@@ -132,7 +128,6 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:background="@drawable/bg_card_surface"
-                    android:elevation="4dp"
                     android:orientation="vertical"
                     android:padding="18dp">
 
@@ -255,7 +250,6 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_glass_lens"
-                        android:elevation="2dp"
                         android:visibility="invisible" />
 
                     <LinearLayout
@@ -304,7 +298,6 @@
                         android:layout_width="0dp"
                         android:layout_height="match_parent"
                         android:background="@drawable/bg_glass_lens"
-                        android:elevation="2dp"
                         android:visibility="invisible" />
 
                     <LinearLayout

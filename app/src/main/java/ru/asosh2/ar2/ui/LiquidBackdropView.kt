@@ -25,15 +25,14 @@ class LiquidBackdropView @JvmOverloads constructor(
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private var phase = 0f
     private var animator: ValueAnimator? = null
-    private var isDark = false
+    private var isDark = true
 
     init {
         val mask = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         isDark = mask == Configuration.UI_MODE_NIGHT_YES
 
-        // на Android 12+ даем настоящий GPU blur чтобы стекло выглядело мягким
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            setRenderEffect(RenderEffect.createBlurEffect(42f, 42f, Shader.TileMode.CLAMP))
+            setRenderEffect(RenderEffect.createBlurEffect(48f, 48f, Shader.TileMode.CLAMP))
         }
     }
 
@@ -51,7 +50,7 @@ class LiquidBackdropView @JvmOverloads constructor(
     private fun startDrift() {
         if (animator != null) return
         animator = ValueAnimator.ofFloat(0f, (Math.PI * 2).toFloat()).apply {
-            duration = 26000L
+            duration = 28000L
             repeatCount = ValueAnimator.INFINITE
             interpolator = LinearInterpolator()
             addUpdateListener {
@@ -68,25 +67,25 @@ class LiquidBackdropView @JvmOverloads constructor(
         val h = height.toFloat()
         if (w <= 0f || h <= 0f) return
 
-        // базовый фон как в iOS
-        canvas.drawColor(if (isDark) Color.parseColor("#070911") else Color.parseColor("#EDF2FA"))
+        // строго чб фон без оттенков
+        canvas.drawColor(if (isDark) Color.parseColor("#000000") else Color.parseColor("#F2F2F4"))
 
         val maxSide = maxOf(w, h)
 
-        val orb1x = w * (0.20f + 0.08f * sin(phase))
-        val orb1y = h * (0.14f + 0.06f * cos(phase * 0.9f))
-        val orb1r = maxSide * 0.56f
-        val orb1Color = if (isDark) Color.argb(120, 42, 98, 255) else Color.argb(135, 118, 178, 255)
+        val orb1x = w * (0.22f + 0.08f * sin(phase))
+        val orb1y = h * (0.14f + 0.05f * cos(phase * 0.9f))
+        val orb1r = maxSide * 0.54f
+        val orb1Color = if (isDark) Color.argb(46, 255, 255, 255) else Color.argb(180, 255, 255, 255)
 
         val orb2x = w * (0.86f + 0.07f * cos(phase * 1.1f))
-        val orb2y = h * (0.30f + 0.08f * sin(phase * 0.8f))
-        val orb2r = maxSide * 0.52f
-        val orb2Color = if (isDark) Color.argb(105, 116, 72, 232) else Color.argb(120, 178, 150, 255)
+        val orb2y = h * (0.34f + 0.07f * sin(phase * 0.8f))
+        val orb2r = maxSide * 0.50f
+        val orb2Color = if (isDark) Color.argb(34, 180, 180, 180) else Color.argb(110, 200, 200, 204)
 
-        val orb3x = w * (0.32f + 0.09f * cos(phase * 0.7f))
-        val orb3y = h * (0.78f + 0.07f * sin(phase * 1.2f))
-        val orb3r = maxSide * 0.58f
-        val orb3Color = if (isDark) Color.argb(95, 22, 168, 198) else Color.argb(120, 112, 218, 238)
+        val orb3x = w * (0.34f + 0.08f * cos(phase * 0.7f))
+        val orb3y = h * (0.78f + 0.06f * sin(phase * 1.2f))
+        val orb3r = maxSide * 0.56f
+        val orb3Color = if (isDark) Color.argb(30, 220, 220, 220) else Color.argb(150, 255, 255, 255)
 
         drawOrb(canvas, orb1x, orb1y, orb1r, orb1Color)
         drawOrb(canvas, orb2x, orb2y, orb2r, orb2Color)

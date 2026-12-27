@@ -10,22 +10,18 @@ import android.view.animation.OvershootInterpolator
 object LiquidGlassMotion {
 
     private val pressInterpolator = DecelerateInterpolator(1.8f)
-    private val releaseInterpolator = OvershootInterpolator(2.4f)
+    private val releaseInterpolator = OvershootInterpolator(2.2f)
 
-    /**
-     * Вешает эффект нажатия как в iOS liquid glass:
-     * элемент плавно увеличивается, приподнимается и пружинит обратно.
-     */
     @SuppressLint("ClickableViewAccessibility")
     fun attachSwell(
         view: View,
-        targetScale: Float = 1.07f,
-        elevationBoostDp: Float = 6f,
+        targetScale: Float = 1.06f,
+        elevationBoostDp: Float = 0f,
         haptic: Boolean = true
     ) {
+        // без грязных теней от translationZ под полупрозрачным стеклом
         val density = view.resources.displayMetrics.density
-        val baseElevation = view.elevation
-        val boostedElevation = baseElevation + elevationBoostDp * density
+        val boostPx = elevationBoostDp * density
 
         view.setOnTouchListener { v, event ->
             when (event.actionMasked) {
@@ -34,36 +30,30 @@ object LiquidGlassMotion {
                         v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     }
                     v.animate().cancel()
-                    v.animate()
+                    val anim = v.animate()
                         .scaleX(targetScale)
                         .scaleY(targetScale)
-                        .translationZ(boostedElevation - baseElevation)
-                        .alpha(0.94f)
                         .setDuration(110L)
                         .setInterpolator(pressInterpolator)
-                        .start()
+                    if (boostPx > 0f) anim.translationZ(boostPx)
+                    anim.start()
                 }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.animate().cancel()
-                    v.animate()
+                    val anim = v.animate()
                         .scaleX(1f)
                         .scaleY(1f)
-                        .translationZ(0f)
-                        .alpha(1f)
-                        .setDuration(260L)
+                        .setDuration(250L)
                         .setInterpolator(releaseInterpolator)
-                        .start()
+                    if (boostPx > 0f) anim.translationZ(0f)
+                    anim.start()
                 }
             }
-            // false чтобы обычные клики и скролл продолжали работать
             false
         }
     }
 
-    /**
-     * Короткий пружинный отскок при программном переключении (например табы или смена темы).
-     */
-    fun pulse(view: View, peakScale: Float = 1.06f) {
+    fun pulse(view: View, peakScale: Float = 1.05f) {
         view.animate().cancel()
         view.animate()
             .scaleX(peakScale)
