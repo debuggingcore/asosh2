@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme matching the original HTML -->
+    <color name="ar2_bg">#F5F5F6</color>
+    <color name="ar2_surface">#FFFFFF</color>
+    <color name="ar2_surface_alt">#F0F0F1</color>
+    <color name="ar2_border">#E3E3E5</color>
+    <color name="ar2_text">#1A1A1C</color>
+    <color name="ar2_text_muted">#7A7A80</color>
+    <color name="ar2_accent">#1A1A1C</color>
+    <color name="ar2_accent_fg">#FFFFFF</color>
+    <color name="ar2_danger">#B3261E</color>
+
+    <!-- Static widget colors for explicit light/dark layouts -->
+    <color name="w_light_bg">#FFFFFF</color>
+    <color name="w_light_border">#E3E3E5</color>
+    <color name="w_light_text">#1A1A1C</color>
+    <color name="w_light_muted">#7A7A80</color>
+    <color name="w_light_accent">#1A1A1C</color>
+    <color name="w_light_accent_fg">#FFFFFF</color>
+    <color name="w_light_track">#E3E3E5</color>
+
+    <color name="w_dark_bg">#121214</color>
+    <color name="w_dark_border">#26262B</color>
+    <color name="w_dark_text">#F0F0F2</color>
+    <color name="w_dark_muted">#9A9AA2</color>
+    <color name="w_dark_accent">#F0F0F2</color>
+    <color name="w_dark_accent_fg">#0A0A0C</color>
+    <color name="w_dark_track">#26262B</color>
+</resources>

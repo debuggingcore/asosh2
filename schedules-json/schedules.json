@@ -1,0 +1,12 @@
+{
+  "title": "АСОШ №2 — Расписания",
+  "updatedAt": "2026-12-27",
+  "schedules": [
+    {
+      "id": "7b",
+      "name": "7Б",
+      "shift": "2 смена",
+      "url": "https://raw.githubusercontent.com/USERNAME/REPO/main/schedules-json/7b.json"
+    }
+  ]
+}
