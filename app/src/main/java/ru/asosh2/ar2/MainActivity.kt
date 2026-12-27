@@ -2,6 +2,7 @@ package ru.asosh2.ar2
 
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -9,7 +10,6 @@ import android.text.SpannableStringBuilder
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.StyleSpan
-import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.LinearLayout
@@ -18,6 +18,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import ru.asosh2.ar2.data.Bell
 import ru.asosh2.ar2.data.ScheduleData
 import ru.asosh2.ar2.data.ScheduleEvaluator
@@ -31,7 +33,7 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
     private lateinit var repo: ScheduleRepository
-    private lateinit var schedule: ScheduleData
+    private var schedule: ScheduleData? = null
 
     private val executor = Executors.newSingleThreadExecutor()
     private val handler = Handler(Looper.getMainLooper())
@@ -51,6 +53,13 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // отступы под верхнюю и нижнюю системные панели
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
 
         schedule = repo.getActiveSchedule()
 
@@ -93,14 +102,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupControls() {
-        // Open Schedules List
         val openList = View.OnClickListener {
             startActivity(Intent(this, SchedulesActivity::class.java))
         }
         binding.classBadge.setOnClickListener(openList)
         binding.btnSchedules.setOnClickListener(openList)
 
-        // Theme toggle
         binding.themeToggle.setOnClickListener {
             val nextMode = if (isCurrentlyDark()) "light" else "dark"
             repo.setThemeMode(nextMode)
@@ -108,7 +115,6 @@ class MainActivity : AppCompatActivity() {
             ScheduleWidgetProvider.updateAll(this)
         }
 
-        // Quick day buttons
         binding.btnToday.setOnClickListener {
             selectedDay = ScheduleEvaluator.dayOfWeekIndex(Calendar.getInstance())
             renderLive()
@@ -118,7 +124,6 @@ class MainActivity : AppCompatActivity() {
             renderLive()
         }
 
-        // Weekday tabs
         val tabMap = mapOf(
             1 to binding.tabMon,
             2 to binding.tabTue,
@@ -134,7 +139,6 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        // Pull-to-refresh active schedule from URL
         binding.swipeRefresh.setColorSchemeColors(
             ContextCompat.getColor(this, R.color.ar2_accent)
         )
@@ -152,7 +156,7 @@ class MainActivity : AppCompatActivity() {
             binding.swipeRefresh.isRefreshing = false
             Toast.makeText(
                 this,
-                "Используется встроенное 7Б. Выберите или добавьте ссылку в списке расписаний.",
+                "Сначала выберите расписание по ссылке в разделе Список",
                 Toast.LENGTH_SHORT
             ).show()
             return
@@ -167,11 +171,11 @@ class MainActivity : AppCompatActivity() {
                     renderStaticMeta()
                     renderLive()
                     ScheduleWidgetProvider.updateAll(this)
-                    Toast.makeText(this, "Расписание обновлено", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Обновлено", Toast.LENGTH_SHORT).show()
                 }.onFailure { err ->
                     Toast.makeText(
                         this,
-                        "Не удалось обновить: ${err.message ?: "ошибка сети"}",
+                        "Ошибка: ${err.message ?: "нет сети"}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -180,21 +184,43 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun renderStaticMeta() {
-        binding.classBadge.text = schedule.className
-        binding.shiftLabel.text = schedule.shift
-        binding.shiftLabel.visibility = if (schedule.shift.isBlank()) View.GONE else View.VISIBLE
-        binding.themeToggle.text = if (isCurrentlyDark()) "Светлая" else "Тёмная"
+        val current = schedule
+        if (current == null) {
+            binding.classBadge.text = "Нет"
+            binding.shiftLabel.visibility = View.GONE
+            binding.tabSat.visibility = View.GONE
+        } else {
+            binding.classBadge.text = current.className
+            binding.shiftLabel.text = current.shift
+            binding.shiftLabel.visibility = if (current.shift.isBlank()) View.GONE else View.VISIBLE
+            binding.tabSat.visibility = if (current.hasSaturday()) View.VISIBLE else View.GONE
+        }
+        binding.themeToggle.text = if (isCurrentlyDark()) "Светлая" else "Темная"
         binding.syncStatus.text = repo.getLastSyncLabel()
-
-        // Show Saturday tab only if the schedule has Saturday lessons
-        binding.tabSat.visibility = if (schedule.hasSaturday()) View.VISIBLE else View.GONE
     }
 
     private fun renderLive() {
         val now = Calendar.getInstance()
         binding.liveClock.text = ScheduleEvaluator.formatClock(now)
 
-        val snapshot = ScheduleEvaluator.evaluate(schedule, now)
+        val current = schedule
+        if (current == null) {
+            binding.statusBadge.text = "НЕТ ДАННЫХ"
+            binding.statusDuration.text = ""
+            binding.statusTitle.text = "Расписание не загружено"
+            binding.statusDetails.text = "Откройте Список и добавьте ссылку на JSON"
+            binding.timerLabel.text = "Статус"
+            binding.timerValue.text = "--:--"
+            binding.progressBar.progress = 0
+            binding.nextBlock.text = "Встроенных расписаний нет, все грузится по ссылке"
+            renderDayButtons(now)
+            binding.selectedDayTitle.text = ScheduleEvaluator.DAY_NAMES[selectedDay] ?: ""
+            binding.selectedDayCount.text = ""
+            binding.lessonListContainer.removeAllViews()
+            return
+        }
+
+        val snapshot = ScheduleEvaluator.evaluate(current, now)
         binding.statusBadge.text = snapshot.badge
         binding.statusDuration.text = snapshot.duration
         binding.statusTitle.text = snapshot.title
@@ -202,14 +228,10 @@ class MainActivity : AppCompatActivity() {
         binding.timerLabel.text = snapshot.timerLabel
         binding.timerValue.text = snapshot.timerValue
         binding.progressBar.progress = snapshot.progress
-
-        binding.nextBlock.text = formatNextLine(
-            snapshot.nextPlain,
-            snapshot.nextBoldPart
-        )
+        binding.nextBlock.text = formatNextLine(snapshot.nextPlain, snapshot.nextBoldPart)
 
         renderDayButtons(now)
-        renderLessonList(now, snapshot.activeIndex)
+        renderLessonList(current, now, snapshot.activeIndex)
     }
 
     private fun formatNextLine(full: String, boldPart: String): CharSequence {
@@ -217,12 +239,7 @@ class MainActivity : AppCompatActivity() {
         val start = full.indexOf(boldPart)
         val end = start + boldPart.length
         return SpannableStringBuilder(full).apply {
-            setSpan(
-                StyleSpan(Typeface.BOLD),
-                start,
-                end,
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
-            )
+            setSpan(StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             setSpan(
                 ForegroundColorSpan(ContextCompat.getColor(this@MainActivity, R.color.ar2_text)),
                 start,
@@ -257,13 +274,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun renderLessonList(now: Calendar, activeIndex: Int) {
+    private fun renderLessonList(current: ScheduleData, now: Calendar, activeIndex: Int) {
         val today = ScheduleEvaluator.dayOfWeekIndex(now)
         val nowSec = now.get(Calendar.HOUR_OF_DAY) * 3600 +
             now.get(Calendar.MINUTE) * 60 +
             now.get(Calendar.SECOND)
 
-        val lessons = schedule.days[selectedDay].orEmpty()
+        val lessons = current.days[selectedDay].orEmpty()
         binding.selectedDayTitle.text = ScheduleEvaluator.DAY_NAMES[selectedDay] ?: ""
         binding.selectedDayCount.text = ScheduleEvaluator.getLessonCountLabel(lessons.size)
 
@@ -271,7 +288,6 @@ class MainActivity : AppCompatActivity() {
         container.removeAllViews()
 
         val inflater = LayoutInflater.from(this)
-
         if (lessons.isEmpty()) {
             val emptyView = inflater.inflate(R.layout.item_empty_day, container, false)
             container.addView(emptyView)
@@ -283,7 +299,7 @@ class MainActivity : AppCompatActivity() {
         val accentFg = ContextCompat.getColor(this, R.color.ar2_accent_fg)
 
         lessons.forEachIndexed { index, lesson ->
-            val bell = schedule.bells.getOrElse(index) { Bell(index + 1, "--:--", "--:--") }
+            val bell = current.bells.getOrElse(index) { Bell(index + 1, "--:--", "--:--") }
             val startSec = ScheduleEvaluator.toSeconds(bell.start)
             val endSec = ScheduleEvaluator.toSeconds(bell.end)
             val durationMin = if (endSec > startSec) ((endSec - startSec) / 60.0).toInt() else 0

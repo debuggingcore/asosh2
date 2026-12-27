@@ -92,7 +92,7 @@
                         android:background="@drawable/bg_room_badge"
                         android:paddingHorizontal="8dp"
                         android:paddingVertical="4dp"
-                        android:text="Тёмная"
+                        android:text="Темная"
                         android:textColor="@color/ar2_text_muted"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -139,7 +139,7 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="8dp"
-                        android:text="—"
+                        android:text="-"
                         android:textColor="@color/ar2_text"
                         android:textSize="21sp"
                         android:textStyle="bold" />
@@ -367,7 +367,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
                     android:gravity="center"
-                    android:text="Офлайн (встроенное 7Б)"
+                    android:text="Не загружено"
                     android:textColor="@color/ar2_text_muted"
                     android:textSize="11sp" />
 

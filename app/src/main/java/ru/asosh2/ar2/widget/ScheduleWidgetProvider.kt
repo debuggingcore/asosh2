@@ -33,28 +33,42 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val repo = ScheduleRepository(context)
             val schedule = repo.getActiveSchedule()
             val now = Calendar.getInstance()
-            val snapshot = ScheduleEvaluator.evaluate(schedule, now)
-
             val isDark = isDarkMode(context, repo.getThemeMode())
             val layoutId = if (isDark) R.layout.widget_schedule_dark else R.layout.widget_schedule
+
+            val nextTransition = if (schedule != null) {
+                ScheduleEvaluator.evaluate(schedule, now).nextTransitionMillis
+            } else {
+                null
+            }
 
             for (appWidgetId in ids) {
                 val views = RemoteViews(context.packageName, layoutId)
 
-                val headerRight = if (schedule.shift.isNotBlank()) {
-                    "${schedule.className} • ${schedule.shift}"
+                if (schedule == null) {
+                    views.setTextViewText(R.id.wClassShift, "Ар2")
+                    views.setTextViewText(R.id.wStatusBadge, "НЕТ")
+                    views.setTextViewText(R.id.wTitle, "Нет расписания")
+                    views.setTextViewText(R.id.wRoom, "-")
+                    views.setTextViewText(R.id.wTargetTime, "")
+                    views.setTextViewText(R.id.wNext, "Откройте приложение и добавьте ссылку")
+                    views.setProgressBar(R.id.wProgress, 100, 0, false)
                 } else {
-                    schedule.className
+                    val snapshot = ScheduleEvaluator.evaluate(schedule, now)
+                    val headerRight = if (schedule.shift.isNotBlank()) {
+                        "${schedule.className} | ${schedule.shift}"
+                    } else {
+                        schedule.className
+                    }
+                    views.setTextViewText(R.id.wClassShift, headerRight)
+                    views.setTextViewText(R.id.wStatusBadge, snapshot.shortBadge)
+                    views.setTextViewText(R.id.wTitle, snapshot.title)
+                    views.setTextViewText(R.id.wRoom, snapshot.roomBadge)
+                    views.setTextViewText(R.id.wTargetTime, snapshot.targetTimeLabel)
+                    views.setTextViewText(R.id.wNext, snapshot.nextPlain)
+                    views.setProgressBar(R.id.wProgress, 100, snapshot.progress, false)
                 }
-                views.setTextViewText(R.id.wClassShift, headerRight)
-                views.setTextViewText(R.id.wStatusBadge, snapshot.shortBadge)
-                views.setTextViewText(R.id.wTitle, snapshot.title)
-                views.setTextViewText(R.id.wRoom, snapshot.roomBadge)
-                views.setTextViewText(R.id.wTargetTime, snapshot.targetTimeLabel)
-                views.setTextViewText(R.id.wNext, snapshot.nextPlain)
-                views.setProgressBar(R.id.wProgress, 100, snapshot.progress, false)
 
-                // Tap widget body -> open app
                 val openIntent = Intent(context, MainActivity::class.java).apply {
                     flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
                 }
@@ -66,7 +80,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 )
                 views.setOnClickPendingIntent(R.id.wRoot, openPending)
 
-                // Tap refresh icon -> fetch remote JSON & redraw
                 val refreshIntent = Intent(context, ScheduleWidgetProvider::class.java).apply {
                     action = ACTION_REFRESH
                 }
@@ -81,7 +94,7 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 manager.updateAppWidget(appWidgetId, views)
             }
 
-            scheduleNextTick(context, snapshot.nextTransitionMillis)
+            scheduleNextTick(context, nextTransition)
         }
 
         private fun isDarkMode(context: Context, themePref: String): Boolean {
@@ -107,8 +120,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            // Update at least every 2 minutes for smooth progress bar,
-            // or right at the next lesson/break transition if sooner.
             val now = System.currentTimeMillis()
             val periodic = now + 2 * 60 * 1000L
             val triggerAt = if (nextTransitionMillis != null && nextTransitionMillis > now) {
@@ -148,7 +159,6 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                         val repo = ScheduleRepository(context)
                         repo.refreshActiveSchedule()
                     } catch (_: Exception) {
-                        // Keep cached schedule
                     } finally {
                         updateAll(context)
                         pendingResult.finish()

@@ -44,7 +44,7 @@
                     android:id="@+id/catalogTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="АСОШ №2 — Расписания"
+                    android:text="АСОШ 2 - расписания"
                     android:textColor="@color/ar2_text_muted"
                     android:textSize="12sp" />
             </LinearLayout>
@@ -175,7 +175,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:text="Загрузка…"
+                android:text="Загрузка..."
                 android:textColor="@color/ar2_text"
                 android:textSize="13sp" />
         </LinearLayout>

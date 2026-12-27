@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ар2 - асош2 расписания</string>
-    <string name="widget_name">Ар2 — Расписание</string>
+    <string name="widget_name">Ар2 - Расписание</string>
     <string name="widget_description">Показывает текущий урок, кабинет, перемену и следующий урок</string>
 </resources>

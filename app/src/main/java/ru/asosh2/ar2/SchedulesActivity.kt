@@ -11,6 +11,8 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import ru.asosh2.ar2.data.ScheduleEntry
@@ -31,6 +33,13 @@ class SchedulesActivity : AppCompatActivity() {
         binding = ActivitySchedulesBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        // отступы под верхнюю и нижнюю системные панели
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+
         repo = ScheduleRepository(this)
 
         binding.btnBack.setOnClickListener { finish() }
@@ -41,7 +50,7 @@ class SchedulesActivity : AppCompatActivity() {
         binding.btnLoadCatalog.setOnClickListener {
             val url = binding.etCatalogUrl.text?.toString()?.trim().orEmpty()
             if (url.isBlank() || !url.startsWith("http")) {
-                Toast.makeText(this, "Введите корректную ссылку http:// или https://", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Введите ссылку http:// или https://", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             loadCatalog(url)
@@ -83,7 +92,7 @@ class SchedulesActivity : AppCompatActivity() {
     }
 
     private fun loadCatalog(url: String) {
-        setBusy(true, "Загрузка списка расписаний…")
+        setBusy(true, "Загрузка списка...")
         executor.execute {
             val result = repo.fetchCatalog(url)
             runOnUiThread {
@@ -92,13 +101,13 @@ class SchedulesActivity : AppCompatActivity() {
                     reloadList()
                     Toast.makeText(
                         this,
-                        "Загружено расписаний: ${catalog.schedules.size}",
+                        "Загружено: ${catalog.schedules.size}",
                         Toast.LENGTH_SHORT
                     ).show()
                 }.onFailure { err ->
                     Toast.makeText(
                         this,
-                        "Ошибка загрузки списка: ${err.message ?: "проверьте ссылку и JSON"}",
+                        "Ошибка: ${err.message ?: "проверьте ссылку"}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -107,16 +116,7 @@ class SchedulesActivity : AppCompatActivity() {
     }
 
     private fun selectSchedule(entry: ScheduleEntry) {
-        if (entry.isBuiltIn || entry.url.isBlank()) {
-            repo.setActiveBuiltIn()
-            ScheduleWidgetProvider.updateAll(this)
-            reloadList()
-            Toast.makeText(this, "Выбрано встроенное расписание 7Б", Toast.LENGTH_SHORT).show()
-            finish()
-            return
-        }
-
-        setBusy(true, "Загрузка ${entry.name}…")
+        setBusy(true, "Загрузка ${entry.name}...")
         executor.execute {
             val result = repo.activateCachedOrFetch(entry)
             runOnUiThread {
@@ -129,7 +129,7 @@ class SchedulesActivity : AppCompatActivity() {
                 }.onFailure { err ->
                     Toast.makeText(
                         this,
-                        "Ошибка загрузки ${entry.name}: ${err.message ?: "нет сети"}",
+                        "Ошибка: ${err.message ?: "нет сети"}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -143,7 +143,7 @@ class SchedulesActivity : AppCompatActivity() {
         val etName = dialogView.findViewById<EditText>(R.id.etScheduleName)
 
         AlertDialog.Builder(this)
-            .setTitle("Добавить расписание по ссылке")
+            .setTitle("Добавить по ссылке")
             .setView(dialogView)
             .setPositiveButton("Загрузить") { _, _ ->
                 val url = etUrl.text?.toString()?.trim().orEmpty()
@@ -159,7 +159,7 @@ class SchedulesActivity : AppCompatActivity() {
     }
 
     private fun addScheduleByUrl(url: String, customName: String?) {
-        setBusy(true, "Проверка JSON по ссылке…")
+        setBusy(true, "Загрузка JSON...")
         executor.execute {
             val result = repo.fetchAndActivateSchedule(
                 url = url,
@@ -180,12 +180,12 @@ class SchedulesActivity : AppCompatActivity() {
                     repo.addCustomEntry(entry)
                     ScheduleWidgetProvider.updateAll(this)
                     reloadList()
-                    Toast.makeText(this, "Добавлено и выбрано: ${entry.name}", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, "Добавлено: ${entry.name}", Toast.LENGTH_SHORT).show()
                     finish()
                 }.onFailure { err ->
                     Toast.makeText(
                         this,
-                        "Не удалось загрузить JSON: ${err.message ?: "проверьте ссылку"}",
+                        "Ошибка: ${err.message ?: "проверьте ссылку"}",
                         Toast.LENGTH_LONG
                     ).show()
                 }
@@ -196,7 +196,7 @@ class SchedulesActivity : AppCompatActivity() {
     private fun deleteSchedule(entry: ScheduleEntry) {
         AlertDialog.Builder(this)
             .setTitle("Удалить расписание?")
-            .setMessage("«${entry.name}» будет удалено из вашего списка.")
+            .setMessage("${entry.name} будет удалено из списка.")
             .setPositiveButton("Удалить") { _, _ ->
                 repo.removeCustomEntry(entry)
                 ScheduleWidgetProvider.updateAll(this)
@@ -234,11 +234,7 @@ class SchedulesActivity : AppCompatActivity() {
             val isActive = entry.id == activeId
 
             holder.tvName.text = entry.name
-            holder.tvShift.text = when {
-                entry.isBuiltIn -> "Офлайн • ${entry.shift}"
-                entry.shift.isNotBlank() -> entry.shift
-                else -> "По ссылке"
-            }
+            holder.tvShift.text = if (entry.shift.isNotBlank()) entry.shift else "По ссылке"
 
             if (isActive) {
                 holder.itemView.setBackgroundResource(R.drawable.bg_lesson_current)

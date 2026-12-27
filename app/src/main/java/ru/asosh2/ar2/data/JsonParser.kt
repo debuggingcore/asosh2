@@ -42,7 +42,7 @@ object JsonParser {
                 list.add(
                     Lesson(
                         subject = l.optString("subject", "Урок").ifBlank { "Урок" },
-                        room = l.optString("room", "—").ifBlank { "—" }
+                        room = l.optString("room", "-").ifBlank { "-" }
                     )
                 )
             }

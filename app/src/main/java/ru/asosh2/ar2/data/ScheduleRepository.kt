@@ -10,11 +10,11 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
-class ScheduleRepository(private val context: Context) {
+class ScheduleRepository(context: Context) {
 
     companion object {
         private const val PREFS_NAME = "ar2_prefs"
-        private const val KEY_THEME = "theme" // "light" | "dark" | "system"
+        private const val KEY_THEME = "theme"
         private const val KEY_CATALOG_URL = "catalog_url"
         private const val KEY_CATALOG_TITLE = "catalog_title"
         private const val KEY_CATALOG_ENTRIES = "catalog_entries"
@@ -26,15 +26,12 @@ class ScheduleRepository(private val context: Context) {
         private const val KEY_LAST_SYNC = "last_sync_label"
         private const val KEY_CACHE_PREFIX = "cache_schedule_"
 
-        const val BUILTIN_ID = "7b_builtin"
-        private const val CONNECT_TIMEOUT_MS = 10_000
-        private const val READ_TIMEOUT_MS = 10_000
+        private const val CONNECT_TIMEOUT_MS = 10000
+        private const val READ_TIMEOUT_MS = 10000
     }
 
     private val prefs: SharedPreferences =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-
-    // --- Theme ---
 
     fun getThemeMode(): String = prefs.getString(KEY_THEME, "system") ?: "system"
 
@@ -42,80 +39,32 @@ class ScheduleRepository(private val context: Context) {
         prefs.edit().putString(KEY_THEME, mode).apply()
     }
 
-    // --- Catalog URL ---
-
     fun getCatalogUrl(): String = prefs.getString(KEY_CATALOG_URL, "") ?: ""
 
-    fun setCatalogUrl(url: String) {
-        prefs.edit().putString(KEY_CATALOG_URL, url.trim()).apply()
-    }
-
     fun getCatalogTitle(): String =
-        prefs.getString(KEY_CATALOG_TITLE, "АСОШ №2 — Расписания") ?: "АСОШ №2 — Расписания"
+        prefs.getString(KEY_CATALOG_TITLE, "АСОШ 2 - расписания") ?: "АСОШ 2 - расписания"
 
     fun getLastSyncLabel(): String =
-        prefs.getString(KEY_LAST_SYNC, "Офлайн (встроенное 7Б)") ?: "Офлайн (встроенное 7Б)"
+        prefs.getString(KEY_LAST_SYNC, "Не загружено") ?: "Не загружено"
 
     fun getActiveScheduleId(): String =
-        prefs.getString(KEY_ACTIVE_ID, BUILTIN_ID) ?: BUILTIN_ID
+        prefs.getString(KEY_ACTIVE_ID, "") ?: ""
 
     fun getActiveScheduleUrl(): String =
         prefs.getString(KEY_ACTIVE_URL, "") ?: ""
 
-    // --- Built-in & Active schedule ---
-
-    fun loadBuiltInSchedule(): ScheduleData {
-        val raw = context.assets.open("default_7b.json").bufferedReader().use { it.readText() }
-        return JsonParser.parseSchedule(raw, BUILTIN_ID)
-    }
-
-    fun getActiveSchedule(): ScheduleData {
+    fun getActiveSchedule(): ScheduleData? {
         val cachedJson = prefs.getString(KEY_ACTIVE_JSON, null)
-        if (!cachedJson.isNullOrBlank()) {
-            try {
-                return JsonParser.parseSchedule(cachedJson, getActiveScheduleId())
-            } catch (_: Exception) {
-                // Fall back to built-in
-            }
+        if (cachedJson.isNullOrBlank()) return null
+        return try {
+            JsonParser.parseSchedule(cachedJson, getActiveScheduleId())
+        } catch (_: Exception) {
+            null
         }
-        return loadBuiltInSchedule()
     }
-
-    fun setActiveBuiltIn() {
-        val raw = context.assets.open("default_7b.json").bufferedReader().use { it.readText() }
-        prefs.edit()
-            .putString(KEY_ACTIVE_ID, BUILTIN_ID)
-            .putString(KEY_ACTIVE_NAME, "7Б")
-            .putString(KEY_ACTIVE_URL, "")
-            .putString(KEY_ACTIVE_JSON, raw)
-            .putString(KEY_LAST_SYNC, "Офлайн (встроенное 7Б)")
-            .apply()
-    }
-
-    fun activateCachedOrFetch(entry: ScheduleEntry): Result<ScheduleData> {
-        if (entry.isBuiltIn || entry.url.isBlank()) {
-            setActiveBuiltIn()
-            return Result.success(loadBuiltInSchedule())
-        }
-        return fetchAndActivateSchedule(entry.url, entry.id, entry.name)
-    }
-
-    // --- Lists ---
 
     fun getAllEntries(): List<ScheduleEntry> {
         val result = mutableListOf<ScheduleEntry>()
-
-        // Always keep built-in 7Б available as fallback
-        result.add(
-            ScheduleEntry(
-                id = BUILTIN_ID,
-                name = "7Б (встроенное)",
-                shift = "2 смена",
-                url = "",
-                isBuiltIn = true,
-                isCustom = false
-            )
-        )
 
         val catalogRaw = prefs.getString(KEY_CATALOG_ENTRIES, null)
         if (!catalogRaw.isNullOrBlank()) {
@@ -156,11 +105,22 @@ class ScheduleRepository(private val context: Context) {
         prefs.edit().putString(KEY_CUSTOM_ENTRIES, JsonParser.entriesToJson(list)).apply()
 
         if (getActiveScheduleId() == entry.id && getActiveScheduleUrl() == entry.url) {
-            setActiveBuiltIn()
+            prefs.edit()
+                .remove(KEY_ACTIVE_ID)
+                .remove(KEY_ACTIVE_NAME)
+                .remove(KEY_ACTIVE_URL)
+                .remove(KEY_ACTIVE_JSON)
+                .putString(KEY_LAST_SYNC, "Не загружено")
+                .apply()
         }
     }
 
-    // --- Network operations (call from background thread!) ---
+    fun activateCachedOrFetch(entry: ScheduleEntry): Result<ScheduleData> {
+        if (entry.url.isBlank()) {
+            return Result.failure(IllegalArgumentException("Пустая ссылка"))
+        }
+        return fetchAndActivateSchedule(entry.url, entry.id, entry.name)
+    }
 
     fun fetchCatalog(url: String): Result<ScheduleCatalog> {
         return try {
@@ -202,7 +162,6 @@ class ScheduleRepository(private val context: Context) {
 
             Result.success(data)
         } catch (e: Exception) {
-            // If we have a cached copy for this schedule ID, fall back to it cleanly
             if (!preferredId.isNullOrBlank()) {
                 val cached = prefs.getString(KEY_CACHE_PREFIX + preferredId, null)
                 if (!cached.isNullOrBlank()) {
@@ -213,7 +172,7 @@ class ScheduleRepository(private val context: Context) {
                             .putString(KEY_ACTIVE_NAME, preferredName ?: data.className)
                             .putString(KEY_ACTIVE_URL, url.trim())
                             .putString(KEY_ACTIVE_JSON, cached)
-                            .putString(KEY_LAST_SYNC, "Офлайн-кэш (${data.className})")
+                            .putString(KEY_LAST_SYNC, "Из кэша (${data.className})")
                             .apply()
                         return Result.success(data)
                     } catch (_: Exception) {}
@@ -226,8 +185,7 @@ class ScheduleRepository(private val context: Context) {
     fun refreshActiveSchedule(): Result<ScheduleData> {
         val url = getActiveScheduleUrl()
         if (url.isBlank()) {
-            val data = getActiveSchedule()
-            return Result.success(data)
+            return Result.failure(IllegalStateException("Ссылка не задана"))
         }
         return fetchAndActivateSchedule(
             url = url,
@@ -248,7 +206,7 @@ class ScheduleRepository(private val context: Context) {
         try {
             val code = conn.responseCode
             if (code !in 200..299) {
-                throw IllegalStateException("Сервер вернул код HTTP $code")
+                throw IllegalStateException("HTTP $code")
             }
             val reader = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8))
             return reader.use { it.readText() }

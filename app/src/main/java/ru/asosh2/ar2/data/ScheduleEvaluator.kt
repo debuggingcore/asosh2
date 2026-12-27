@@ -101,9 +101,9 @@ object ScheduleEvaluator {
                 val firstNext = schedule.days[nextDay]!!.first()
                 val startStr = bells.firstOrNull()?.start ?: "--:--"
                 Triple(
-                    "Следующий учебный день: ${DAY_NAMES[nextDay]}, $startStr — ${firstNext.subject} (${firstNext.room})",
+                    "Следующий учебный день: ${DAY_NAMES[nextDay]}, $startStr - ${firstNext.subject} (${firstNext.room})",
                     DAY_NAMES[nextDay] ?: "",
-                    ", $startStr — ${firstNext.subject} (${firstNext.room})"
+                    ", $startStr - ${firstNext.subject} (${firstNext.room})"
                 )
             } else {
                 Triple("Расписание пустое", "", "")
@@ -115,7 +115,7 @@ object ScheduleEvaluator {
                 duration = "",
                 title = "Уроков сегодня нет",
                 details = DAY_NAMES[day] ?: "",
-                roomBadge = "—",
+                roomBadge = "-",
                 timerLabel = "Статус",
                 timerValue = "Отдых",
                 targetTimeLabel = "Отдых",
@@ -174,7 +174,7 @@ object ScheduleEvaluator {
                 duration = "Закончились в ${lastBell.end}",
                 title = "Уроки закончились",
                 details = "Можно идти домой",
-                roomBadge = "—",
+                roomBadge = "-",
                 timerLabel = "Статус",
                 timerValue = "Свободен",
                 targetTimeLabel = "Свободен",
@@ -269,7 +269,7 @@ object ScheduleEvaluator {
             duration = "",
             title = "Ожидание",
             details = "",
-            roomBadge = "—",
+            roomBadge = "-",
             timerLabel = "Статус",
             timerValue = "—",
             targetTimeLabel = "",
